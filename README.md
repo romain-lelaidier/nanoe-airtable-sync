@@ -37,8 +37,6 @@ Les données brutes issues d'une source sans fonction de post-processing (macro 
 
 ## 4. Syncing
 
-Les données issues de l'étape 3 sont envoyées sur Airtable.
+Les données issues de l'étape 3 sont envoyées sur Airtable. Chaque source, par défaut, est envoyée sur la table dont la clé dans `config/airtable.yaml` correspond au nom de la source (option `name`). Mais une autre table peut être spécifiée avec l'option `airtable_key`, ce qui permet notamment d'envoyer plusieurs sources différentes sur une seule et même table Airtable.
 
 Le fichier `config/airtable.yaml` renseigne les champs à synchroniser pour chaque table de la base. Les champs sont renseignés par ID afin que les synchronisations soient robustes face au renommement d'un champ sur Airtable. Le matching `fldxxxxxx:field_key` indique que la colonne `field_key`, si elle est présente dans la DataFrame issue de l'étape 3, sera mappée sur le champ dont l'ID est `fldxxxxxx` sur Airtable.
-
-Chaque source, par défaut, est envoyée sur la table dont la clé dans `config/airtable.yaml` correspond au nom de la source (option `name`). Mais une autre table peut être spécifiée avec l'option `airtable_key`, ce qui permet notamment d'envoyer plusieurs sources différentes sur une seule et même table Airtable.
