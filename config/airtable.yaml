@@ -15,6 +15,7 @@ tables:
       - fldmjU29OQyot3mAT:telephone
       - fldprzR92urRqSNEc:telephone_flotte
       - fldtHLr8w5ndBRIPZ:roles
+      - fldPwa4yFS3TzMSwO:pp
 
   - key: zone
     id: tbl7vef9mJBZCvtsX
