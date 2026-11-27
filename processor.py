@@ -13,24 +13,32 @@ from utils.post_processors import post_process, reset_id_counter
 from utils.addons import addon, get_addons
 
 def export_as_csv(key: str, df: pd.DataFrame):
+    # export de la base `df`
+    # extraite de la source `key` (après post-processing)
     config = ServiceConfig()
     if config.EXPORT_DIR is None or config.EXPORT_DIR == '':
         return
     if not os.path.exists(config.EXPORT_DIR):
         os.mkdir(config.EXPORT_DIR)
-    folder = datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
+    folder = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     path = f"{config.EXPORT_DIR}/{folder}"
     if not os.path.exists(path):
         os.mkdir(path)
     df.to_csv(f"{path}/{key}.csv")
 
+# chaque objet de FETCHERS possède la méthode .fetch(...) permettant de récupérer les données brutes de la source
 FETCHERS = {
     "sql": lambda: get_sql_fetcher(),
     "kobo": lambda: get_kobo_fetcher(),
 }
 
+# données à exporter après traitement : source_name -> df
+# ces données sont sauvegardées dans cet objet externe afin d'être potentiellement réutilisées pour les add-ons
 data_to_export = {}
 
+# ------------ ADD-ONS ------------
+
+# clients (n_si et n_client)
 @addon("clients")
 def addon_clients() -> dict:
     df_prospects = data_to_export["prospect"]["data"] if "prospect" in data_to_export else FETCHERS["sql"]().fetch({ "sql_file": "addons/clients.sql" })
@@ -42,6 +50,7 @@ def addon_clients() -> dict:
             clients_mapper[str(int(n_client))] = str(int(n))
     return clients_mapper
 
+# taux de rechargement par client
 @addon("tr")
 def addon_tr() -> pd.DataFrame:
     def union_decalee_df(df):
@@ -94,6 +103,7 @@ def addon_tr() -> pd.DataFrame:
                 df_c.loc[i, key] = longueur_intersection(df_ct, a, b) / (b - a)
     return df_c
 
+# revenus par client
 @addon("revenus")
 def addon_revenus() -> pd.DataFrame:
     ajd = (date.today() - date(1970, 1, 1)).days
@@ -166,8 +176,8 @@ def run_airtable_full_sync():
             logger.exception("Synchronization '%s' failed", s_name)
             errors[s_name] = True
     
+# si le processor est lancé directement par command-line (uv run processor.py) et pas par le scheduler
 if __name__ == "__main__":
-    # processor lancé par command-line directement
     config = ServiceConfig()
     setup_logger(log_level=config.LOG_LEVEL, config_file=config.LOG_CONFIG_FILE)
     logger = get_logger(__name__)
