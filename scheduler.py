@@ -1,4 +1,3 @@
-import schedule
 import time
 
 from utils.config import ServiceConfig
@@ -11,9 +10,6 @@ if __name__ == "__main__":
     setup_logger(log_level=config.LOG_LEVEL, config_file=config.LOG_CONFIG_FILE)
     logger = get_logger(__name__)
 
-    schedule.every(30).minutes.do(run_airtable_full_sync)
-
-    run_airtable_full_sync()
     while True:
-        schedule.run_pending()
+        run_airtable_full_sync()
         time.sleep(1)
