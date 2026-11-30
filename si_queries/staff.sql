@@ -7,6 +7,10 @@ select
     u.phone_number as telephone,
     u.flotte_phone_number as telephone_flotte,
     a.nom as agence,
+    CASE
+        WHEN u.profile_picture IS NULL THEN NULL
+        ELSE concat('https://admin.nanoe.net/uploads/users/pictures/', u.id, '/', u.profile_picture)
+    END as pp,
 	-- exists (select 1 from nano_entrepreneur ne where ne.owner = u.id) as is_ne,
     CASE 
         WHEN u.roles IS NULL THEN NULL

@@ -18,7 +18,7 @@ COPY . .
 RUN uv sync --frozen --no-dev
 
 # Don't run as root
-RUN useradd -m airtable-temp-sync && chown -R airtable-temp-sync /app
-USER airtable-temp-sync
+RUN useradd -m airtable-sync && chown -R airtable-sync /app
+USER airtable-sync
 
 CMD ["uv", "run", "--no-sync", "python", "scheduler.py"]
