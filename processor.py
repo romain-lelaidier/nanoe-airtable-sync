@@ -18,7 +18,7 @@ def export_as_csv(key: str, df: pd.DataFrame):
         return
     if not os.path.exists(config.EXPORT_DIR):
         os.mkdir(config.EXPORT_DIR)
-    folder = datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
+    folder = datetime.now().strftime("%Y-%m-%d_%H_%M_%S")
     path = f"{config.EXPORT_DIR}/{folder}"
     if not os.path.exists(path):
         os.mkdir(path)
