@@ -30,8 +30,8 @@ select
 
     (r.date is not null) as regularise,
     r.date as date_regularisation,
-    r.agent as agent_regularisation
-    
+    cast(r.agent as varchar) as agent_regularisation
+
 from customer c
 left join zone z
     on z.id = c.zone
