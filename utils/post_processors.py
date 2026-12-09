@@ -156,6 +156,21 @@ CAUSE_PANNE_MAPPER = {
     "Problème des installations du client": "installations client"
 }
 
+@post_processor("nr")
+def process_nrs(df: pd.DataFrame) -> pd.DataFrame:
+    # suppression des NR supprimés s'ils ont été remplacés
+    df['_a_garder'] = True
+    for i, row in df.iterrows():
+        n = row.loc['n']
+        supprime = row.loc['supprime']
+        statuts_nrs_pas_supprime = list(df[(df['n'] == n) & ~(df['supprime'])]['statut'].unique())
+        if supprime:
+            if len(statuts_nrs_pas_supprime) == 0:
+                df.loc[i, 'statut'] = "supprimé"
+            else:
+                df.loc[i, '_a_garder'] = False
+    return df[df['_a_garder']]
+
 def process_enquetes_techniques_final(df: pd.DataFrame) -> pd.DataFrame:
     df["date"] = pd.to_datetime(df["date"], utc=True)
     df["nr"] = df["nr"].astype("Int64").astype("string")
