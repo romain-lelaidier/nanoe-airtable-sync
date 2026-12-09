@@ -1,19 +1,23 @@
 - name: nr
   type: sql
   sql_file: nr.sql
+  airtable_options: update,add
 
 - name: staff
   type: sql
   sql_file: staff.sql
+  airtable_options: update,add
 
 - name: zone
   type: sql
   sql_file: zone.sql
+  airtable_options: update,add
 
 - name: prospect
   type: sql
   sql_file: prospect.sql
   addons: revenus,tr
+  airtable_options: update,add
 
 - name: tech-visites-att
   type: kobo
