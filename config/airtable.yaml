@@ -68,7 +68,9 @@ tables:
       - fldgXPY3A91oHbL1X:progres
       - fldGYvEIzsm6ThvYa:montant_devis
       - fldbzsrnIWwYXJ02D:balance
-      - fldqfKM33vCA4isTi:frais_installation_payes
+      - fldqfKM33vCA4isTi:regularise
+      - fldyDmUOF0wupV3Hr:date_regularisation
+      - fldm4sA0V3SQFPG8F:agent_regularisation
       - fldsEv53ZTjt2hE4B:tr_m0
       - fldPyS2edbbS3F14W:tr_m1
       - fldn8ANXdO3I2fhzZ:tr_m2

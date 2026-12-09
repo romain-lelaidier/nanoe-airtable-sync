@@ -1,13 +1,12 @@
 with
 
-frais_installation_payes as (
+regularisations as (
     select
-        bool_and(dc.paid) as frais_installation_payes,
-        min(dc.customer_id) as customer_id
-    from device_customer as dc
-    left join device as d on dc.device_id = d.id
-    where d.name not like '%%Remise%%'
-    group by customer_id
+        co.customer_id as customer_id,
+        co.date_creation as date,
+        co.user_id as agent
+    from customer_operations co
+    where co.operation_type = 'device regularization'
 )
 
 select
@@ -28,7 +27,11 @@ select
     c.workflow_state as progres,
     c.total_price_estimation as montant_devis,
     c.balance as balance,
-    fip.frais_installation_payes AS frais_installation_payes
+
+    (r.date is not null) as regularise,
+    r.date as date_regularisation,
+    r.agent as agent_regularisation
+    
 from customer c
 left join zone z
     on z.id = c.zone
@@ -36,5 +39,5 @@ left join network nr
     on nr.id = c.network_id
 left join offers o
     on o.id = c.offer
-left join frais_installation_payes as fip
-    on c.id = fip.customer_id
+left join regularisations r
+	on r.customer_id = c.id
