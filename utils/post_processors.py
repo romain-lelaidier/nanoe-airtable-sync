@@ -250,10 +250,12 @@ def process_tech_controles_qualite(df: pd.DataFrame) -> pd.DataFrame:
 @post_processor("rs")
 def process_rs(df: pd.DataFrame) -> pd.DataFrame:
     df["agent"] = df["agent"].astype("Int64").astype("string")
+    df["n_prospect"] = df["prospect"]
     df["nr"] = df["nr"].astype("Int64").astype("string")
     df["date"] = pd.to_datetime(df["date"], utc=True)
     df["date_releve_precedente"] = pd.to_datetime(df["date_releve_precedente"], utc=True)
     ouinon(df, ["rs_ok","rtc_ok","sd_ok","heure_ok"])
+    df["pourcentage_energie"] /= 100
     return df
 
 def preprocess_enquete_commerciale(df: pd.DataFrame, key: str, clients: dict = {}) -> pd.DataFrame:
