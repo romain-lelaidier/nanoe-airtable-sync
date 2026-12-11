@@ -40,7 +40,6 @@
 #   type: kobo
 #   airtable_key: enquetes-techniques
 #   airtable_options: dryrun
-#   active: false
 
 - name: comm-clients-inactifs
   type: kobo
@@ -57,7 +56,6 @@
 #   airtable_key: enquetes-commerciales
 #   airtable_options: update,add    # no deletion
 #   addons: clients
-#   active: false
 
 - name: comm-tournees-recharge
   type: kobo
@@ -80,3 +78,10 @@
   type: sql
   sql_file: rs.sql
   airtable_options: add,update    # no deletion (ajout des RS effectuées après le 1/7/2026 uniquement)
+
+- name: validations-projets
+  type: kobo
+  airtable_options: update,add    # no deletion
+  server: https://kobo.nanoe.net
+  token_env: KOBO_TOKEN_NANOE_NET
+  asset_uid: aTbRWm2xyscmJKXtxy8LjL

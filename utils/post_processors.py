@@ -83,6 +83,11 @@ def kobo_parse_options(df: pd.DataFrame, kobo_key: str) -> pd.DataFrame:
     template = f"{Path(__file__).parent.parent}/kobos/{kobo_key}/template.xlsx"
     df_survey = pd.read_excel(template, "survey")
     df_choices = pd.read_excel(template, "choices")
+    label_column = None
+    for col in df_choices.columns:
+        if "label" in col:
+            if label_column is None or "fr" in col:
+                label_column = col
     def find_column(nm):
         for col in df.columns:
             if col.split('/')[-1] == nm:
@@ -91,7 +96,7 @@ def kobo_parse_options(df: pd.DataFrame, kobo_key: str) -> pd.DataFrame:
         options = {}
         for i, _ in df_choices.iterrows():
             if df_choices.loc[i, "list_name"] == group:
-                options[df_choices.loc[i, "name"]] = df_choices.loc[i, "label::Français (fr)"]
+                options[df_choices.loc[i, "name"]] = df_choices.loc[i, label_column]
         return options
     for i, _ in df_survey.iterrows():
         tp = df_survey.loc[i, "type"]
@@ -301,7 +306,6 @@ def process_comm_clients_inactifs(df: pd.DataFrame, clients: dict = {}) -> pd.Da
     df = kobo_parse_options(df, "comm-clients-inactifs")
     df = kobo_clean_and_map(df, "comm-clients-inactifs")
     df = preprocess_enquete_commerciale(df, "clients-inactifs", clients)
-    df["deplacement_client_nr"] = df["deplacement_client_nr"].astype("Int64").astype("string")
     remap(df, "situation_client", {"Le client est complètement inactif": "client inactif","Le client consomme peu": "client presque inactif","C'est un client fantôme": "client fantôme","Le client fait du piquage": "client piqueur","Le client a déménagé": "client a déménagé","Le client est décédé": "client décédé","Le client est déjà déraccordé": "client déraccordé"})
     remap(df, "nouveau_forfait_souhaite", {"Non": "aucun","Oui (Eco)": "Eco","Oui (Eclairage)": "Eclairage","Oui (Eclairage +)": "Eclairage +","Oui (Multimedia)": "Multimedia","Oui (Multimedia +)": "Multimedia +"})
     ouinon(df, ["client_veut_etre_deraccorde","dernier_client_actif_sur_nr","nouveau_client_potentiel","demenagement_client_interesse"])
@@ -343,3 +347,30 @@ def process_prospects(df_c: pd.DataFrame, tr: pd.DataFrame, revenus: pd.DataFram
     df_c = df_c.join(tr.set_index('n'), on='n')
     df_c = df_c.join(revenus.set_index('n'), on='n')
     return df_c
+
+@post_processor("validations-projets")
+def process_validations_projets(df: pd.DataFrame) -> pd.DataFrame:
+    df = kobo_parse_options(df, "tech-validations-projets")
+    df = kobo_clean_and_map(df, "tech-validations-projets")
+    df["agent_raw"] = df["agent"]
+    remap(df, "agence", AGENCE_MAPPER)
+    remap(df, "agent", AGENT_MAPPER)
+    ouinon(df, [ "emplacement_panneau_conforme", "besoin_structure" ])
+    for i, _ in df.iterrows():
+        for probleme in [
+            "clients_fantomes",
+            "clients_forces",
+            "dessin_ne_non_conforme",
+            "incohérence_forfait_materiel",
+            "montant_des_frais_d_installation_different_du_devis",
+            "n_telephone_incorrects",
+            "fausses_informations_ne",
+            "autres_problemes_constates",
+        ]:
+            if df.loc[i, probleme] == "Pas de problème":
+                df.loc[i, probleme] = "non"
+            else:
+                df.loc[i, probleme + "_details"] = df.loc[i, probleme]
+                df.loc[i, probleme] = "oui"
+    df["id"] = "nr" + df["nr"] + "_" + df["agent_raw"] + "_" + df["date"]
+    return df
