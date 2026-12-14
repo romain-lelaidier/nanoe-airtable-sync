@@ -7,6 +7,7 @@ with nr_pas_supprimes as (
 select
     z.name as zone,
     string_agg(distinct a.nom, ',') as agence,
+    string_agg(distinct zp.name, ',') as fokontany,
     string_agg(distinct zpp.name, ',') as commune,
     string_agg(distinct zppp.name, ',') as district,
     string_agg(distinct cast(ne.owner as varchar), ',') as ne

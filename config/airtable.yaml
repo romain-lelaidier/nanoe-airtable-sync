@@ -23,6 +23,7 @@ tables:
     fields:
       - fldPKp5knwPV9VC67:zone
       - fldRZkU6hRNCtsvTS:last_sync
+      - fldRJLmrMVmQhPhEe:fokontany
       - fldX7MLwfjy4YD3VK:commune
       - fldvteYS8uj7Cul1o:district
       - fldJyqxw9eKqNmgpW:agence
